@@ -1,0 +1,8 @@
+config/config.php
+.env
+.env.*
+!.env.example
+rit_portal_private_uploads/
+uploads/
+*.log
+.DS_Store

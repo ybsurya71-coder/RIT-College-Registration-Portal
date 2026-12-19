@@ -1,0 +1,46 @@
+CREATE DATABASE IF NOT EXISTS college_registration CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE college_registration;
+CREATE TABLE IF NOT EXISTS students (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ full_name VARCHAR(150) NOT NULL, dob DATE NOT NULL, gender VARCHAR(40) NOT NULL,
+ email VARCHAR(190) NOT NULL, phone VARCHAR(20) NOT NULL, address TEXT NOT NULL,
+ city VARCHAR(100) NOT NULL, state VARCHAR(100) NOT NULL, pincode VARCHAR(12) NOT NULL,
+ password_hash VARCHAR(255) NULL, created_at DATETIME NOT NULL,
+ UNIQUE KEY uq_students_email (email)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS departments (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(190) NOT NULL UNIQUE,
+ description TEXT NULL, active TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS courses (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, department_id INT UNSIGNED NOT NULL,
+ course_name VARCHAR(190) NOT NULL, level ENUM('UG','PG','Diploma') NOT NULL,
+ duration VARCHAR(80) NULL, eligibility TEXT NULL, active TINYINT(1) NOT NULL DEFAULT 1,
+ CONSTRAINT fk_courses_department FOREIGN KEY(department_id) REFERENCES departments(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS applications (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, student_id BIGINT UNSIGNED NOT NULL,
+ application_no VARCHAR(40) NOT NULL UNIQUE, qualification VARCHAR(100) NOT NULL,
+ institution VARCHAR(190) NOT NULL, board VARCHAR(190) NOT NULL, percentage VARCHAR(30) NOT NULL,
+ passing_year SMALLINT NOT NULL, admission_category VARCHAR(40) NOT NULL,
+ department VARCHAR(190) NOT NULL, course_status VARCHAR(40) NOT NULL DEFAULT 'Pending',
+ application_status ENUM('Submitted','Under Review','Documents Pending','Approved','Rejected') NOT NULL DEFAULT 'Submitted',
+ created_at DATETIME NOT NULL,
+ CONSTRAINT fk_app_student FOREIGN KEY(student_id) REFERENCES students(id) ON DELETE CASCADE,
+ INDEX idx_app_status(application_status), INDEX idx_app_department(department)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS documents (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, application_id BIGINT UNSIGNED NOT NULL,
+ document_type VARCHAR(80) NOT NULL, stored_name VARCHAR(255) NOT NULL, mime_type VARCHAR(100) NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_doc_app FOREIGN KEY(application_id) REFERENCES applications(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS admins (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, username VARCHAR(80) NOT NULL UNIQUE,
+ password_hash VARCHAR(255) NOT NULL, created_at DATETIME NOT NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS notifications (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, student_id BIGINT UNSIGNED NOT NULL,
+ message TEXT NOT NULL, is_read TINYINT(1) NOT NULL DEFAULT 0, created_at DATETIME NOT NULL,
+ CONSTRAINT fk_notification_student FOREIGN KEY(student_id) REFERENCES students(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
